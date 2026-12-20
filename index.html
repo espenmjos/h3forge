@@ -117,6 +117,7 @@ header p { font-size: 14px; margin: 0; }
 .source-picker > :not(summary) { margin: 8px 10px 0; }
 .source-picker .selfie { margin-left: 10px; }
 .source-picker .pastebox { width: calc(100% - 20px); }
+.preview-inline { border-top: 1px solid var(--line); padding-top: 10px; display: grid; gap: 8px; }
 .edit-help { margin: 0; }
 .edit-help summary { color: var(--muted); font-size: 13px; }
 .app-nav { display: none; }
@@ -129,13 +130,11 @@ header p { font-size: 14px; margin: 0; }
   .wrap { padding: 10px 12px 24px; }
   header { display: block; }
   header p { display: none; }
-  .app-nav { display: grid; grid-template-columns: repeat(3, 1fr); position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 4px 0; gap: 4px; }
+  .app-nav { display: grid; grid-template-columns: repeat(2, 1fr); position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 4px 0; gap: 4px; }
   .app-nav button { padding: 9px 4px; }
   .grid { display: block; }
   .workspace-side { display: contents; }
-  .grid[data-view="edit"] #previewPanel, .grid[data-view="edit"] #exportPanel,
-  .grid[data-view="preview"] #editPanel, .grid[data-view="preview"] #exportPanel,
-  .grid[data-view="export"] #editPanel, .grid[data-view="export"] #previewPanel { display: none; }
+  .grid[data-view="edit"] #exportPanel, .grid[data-view="export"] #editPanel { display: none; }
   .stage { padding: 8px; }
   #editor { max-height: 42dvh; width: auto; max-width: 100%; }
 }
@@ -150,7 +149,6 @@ header p { font-size: 14px; margin: 0; }
 
   <nav class="app-nav" aria-label="Workspace sections">
     <button type="button" data-view-button="edit" aria-pressed="true">Edit</button>
-    <button type="button" data-view-button="preview" aria-pressed="false">Preview</button>
     <button type="button" data-view-button="export" aria-pressed="false">Export</button>
   </nav>
   <div class="grid" id="workspace" data-view="edit">
@@ -208,15 +206,18 @@ header p { font-size: 14px; margin: 0; }
         </div>
         <button type="button" id="resetAdjust">Reset adjustments</button>
       </details>
-      <details class="edit-help"><summary>Editing tips</summary>
-      <p class="hint">Flips and adjustments apply to the selected portrait size. Reset framing also resets its image adjustments.</p>
-      <p class="hint">Drag to move. Scroll, pinch or use the slider to zoom. Rotate with the slider, the 90° buttons, a two-finger twist, or the Q and E keys (Shift for 15°). Arrow keys nudge by one game pixel. Each size is framed separately, so set both tabs.</p>
+      <details>
+        <summary>Advanced settings</summary>
+        <div class="zoomrow">
+          <label class="label" for="dither">Dithering</label>
+          <input type="range" id="dither" min="0" max="100" value="0" aria-describedby="ditherHelp">
+          <span class="mono" id="ditherVal">Off</span>
+        </div>
+        <p class="hint" id="ditherHelp">Optional: dithering can smooth gradients in the 8-bit PCX. The effect may be subtle. Applies to both sizes.</p>
       </details>
-    </section>
-
-    <div class="workspace-side">
-      <section class="panel" id="previewPanel" aria-labelledby="h-prev">
+      <div class="preview-inline" aria-labelledby="h-prev">
         <h2 id="h-prev">In-game preview</h2>
+        <p class="hint">256-colour PCX at actual size and 2×.</p>
         <div class="previews">
           <div class="pv">
             <span class="label">Large · hero screen</span>
@@ -229,14 +230,14 @@ header p { font-size: 14px; margin: 0; }
             <code id="nameS">HPS000KN.pcx</code>
           </div>
         </div>
-        <div class="zoomrow">
-          <label class="label" for="dither">Dithering</label>
-          <input type="range" id="dither" min="0" max="100" value="0" aria-describedby="ditherHelp">
-          <span class="mono" id="ditherVal">Off</span>
-        </div>
-        <p class="hint" id="ditherHelp">Previews show the 256-colour result at 1× and 2×. Dithering mixes neighbouring colours so gradients look smoother instead of blotchy. It only changes the 8-bit PCX.</p>
-      </section>
+      </div>
+      <details class="edit-help"><summary>Editing tips</summary>
+      <p class="hint">Flips and adjustments apply to the selected portrait size. Reset framing also resets its image adjustments.</p>
+      <p class="hint">Drag to move. Scroll, pinch or use the slider to zoom. Rotate with the slider, the 90° buttons, a two-finger twist, or the Q and E keys (Shift for 15°). Arrow keys nudge by one game pixel. Each size is framed separately, so set both tabs.</p>
+      </details>
+    </section>
 
+    <div class="workspace-side">
       <section class="panel" id="exportPanel" aria-labelledby="h-exp">
         <h2 id="h-exp">Generate and download</h2>
         <div class="field">

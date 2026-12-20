@@ -31,7 +31,7 @@ Frame the image, check it at real game size, and download portrait files the gam
 4. Pick the hero to replace and click **Generate files**, then **Download ZIP**.
 5. Copy the `.pcx` files into the game's `Data` folder (see [Installing](#installing-the-portraits)).
 
-On a phone, use the **Edit**, **Preview** and **Export** buttons to move between workspace sections. On desktop, the editor and the preview/export panel appear side by side.
+On a phone, use **Edit** and **Export** to move between workspace sections. The in-game previews are in Edit; optional dithering is under **Advanced settings**. On desktop, the editor and export panel appear side by side.
 
 ## Step-by-step guide
 
@@ -72,7 +72,7 @@ selfie button on your phone.
 ### 2. Check the in-game preview
 
 The preview panel shows both portraits reduced to the game's 256 colours, at 1× and 2×.
-**Dithering** mixes neighbouring colours so soft gradients look smoother instead of blotchy.
+Under **Advanced settings** in Edit, optional **Dithering** mixes neighbouring colours so soft gradients look smoother instead of blotchy. Its effect can be subtle.
 It only affects the 8-bit PCX.
 
 ### 3. Generate and download
