@@ -14,7 +14,7 @@ Frame the image, check it at real game size, and download portrait files the gam
 
 - **Large and small portraits**: 58×64 for the hero screen and 48×32 for the adventure-map hero bar,
   each framed separately.
-- **Move, zoom and rotate** the picture freely, including quarter turns for sideways photos.
+- **Move, zoom, rotate and flip** each portrait, and adjust brightness, contrast and saturation.
 - **True in-game preview**: see the 256-colour result at 1× and 2× before you export.
 - **Optional dithering** for smoother gradients on photos.
 - **Full HotA 1.8.1 hero list**, including Cove, Factory and Bulwark, with the correct file names
@@ -46,13 +46,15 @@ PNG, JPG, WebP, GIF and BMP are supported. The page opens with a sample so you c
 controls first.
 
 Use the **Large 58×64** and **Small 48×32** tabs to frame each size. Each size has its own
-framing, so set both.
+framing and image adjustments, so set both. **Reset framing** resets all of those settings for the selected size.
 
 | Action | Mouse / touch | Keyboard |
 | --- | --- | --- |
 | Move | Drag | Arrow keys (one game pixel) |
 | Zoom | Scroll, pinch or the **Zoom** slider | `+` / `-` |
 | Rotate | **Rotate** slider, two-finger twist, or the **⟲ 90°** / **⟳ 90°** buttons | `Q` / `E` (1°, with Shift 15°) |
+| Flip | **Flip horizontal** / **Flip vertical** | |
+| Adjust colours | Open **Image adjustments** for brightness, contrast and saturation | |
 | Undo rotation | **Straighten** | |
 | Start over | **Reset framing** | |
 

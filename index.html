@@ -46,6 +46,7 @@ h2 { font-family: var(--font-display); font-weight: 400; font-size: 22px; margin
 button, .btn { font: inherit; font-weight: 700; border-radius: 4px; border: 1px solid var(--line); background: transparent; color: var(--ink); padding: 8px 14px; cursor: pointer; }
 button:hover { border-color: var(--gold); }
 button:focus-visible, input:focus-visible, canvas:focus-visible, label.drop:focus-within { outline: 2px solid var(--gold); outline-offset: 2px; }
+button[aria-pressed="true"]:not(.seg button) { border-color: var(--gold); background: var(--gold); color: var(--gold-ink); }
 button.primary { background: var(--gold); color: var(--gold-ink); border-color: var(--gold); }
 button:disabled { opacity: .5; cursor: default; }
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
@@ -150,7 +151,19 @@ details ul { padding-left: 20px; margin: 6px 0; }
         <button type="button" id="rotCCW" aria-label="Rotate 90 degrees left">⟲ 90°</button>
         <button type="button" id="rotCW" aria-label="Rotate 90 degrees right">⟳ 90°</button>
         <button type="button" id="rot0">Straighten</button>
+        <button type="button" id="flipH" aria-pressed="false">Flip horizontal</button>
+        <button type="button" id="flipV" aria-pressed="false">Flip vertical</button>
       </div>
+      <details>
+        <summary>Image adjustments</summary>
+        <div class="zoomrow">
+          <label class="label" for="brightness">Brightness</label><input type="range" id="brightness" min="50" max="150" value="100"><span class="mono" id="brightnessVal">100%</span>
+          <label class="label" for="contrast">Contrast</label><input type="range" id="contrast" min="50" max="150" value="100"><span class="mono" id="contrastVal">100%</span>
+          <label class="label" for="saturation">Saturation</label><input type="range" id="saturation" min="0" max="200" value="100"><span class="mono" id="saturationVal">100%</span>
+        </div>
+        <button type="button" id="resetAdjust">Reset adjustments</button>
+      </details>
+      <p class="hint">Flips and adjustments apply to the selected portrait size. Reset framing also resets its image adjustments.</p>
       <p class="hint">Drag to move. Scroll, pinch or use the slider to zoom. Rotate with the slider, the 90° buttons, a two-finger twist, or the Q and E keys (Shift for 15°). Arrow keys nudge by one game pixel. Each size is framed separately, so set both tabs.</p>
     </section>
 
@@ -228,6 +241,7 @@ details ul { padding-left: 20px; margin: 6px 0; }
   let linked = true;
   let active = "L";
   const crops = { L: null, S: null };
+  let revision = 0;
   let generated = null;      // [{name, data:Uint8Array}]
 
   /* ---------- sample image so the tool opens in a working state ---------- */
@@ -263,21 +277,21 @@ details ul { padding-left: 20px; margin: 6px 0; }
      a = rotation in degrees (clockwise) around the frame centre ---------- */
   function editorSize(k) { const s = SIZES[k]; return { W: s.w * s.k, H: s.h * s.k }; }
   function baseZoom(k, a = crops[k] ? crops[k].a : 0) {
-    const { W, H } = editorSize(k), im = imgs[k], side = Math.abs(Math.round(a / 90)) % 2 === 1;
-    const iw = side ? im.height : im.width, ih = side ? im.width : im.height;
-    return Math.max(W / iw, H / ih);
+    const { W, H } = editorSize(k), im = imgs[k], t = a * Math.PI / 180;
+    const cs = Math.abs(Math.cos(t)), sn = Math.abs(Math.sin(t));
+    return Math.max((W * cs + H * sn) / im.width, (W * sn + H * cs) / im.height);
   }
   function defaultCrop(k) {
     const z = baseZoom(k, 0), img = imgs[k];
-    if (k === "L") return { z, cx: img.width / 2, cy: img.height / 2, a: 0 };
+    if (k === "L") return { z, cx: img.width / 2, cy: img.height / 2, a: 0, flipH: false, flipV: false, brightness: 100, contrast: 100, saturation: 100 };
     const zz = z * 1.6; // small portrait: tighter, aimed at the upper part (face)
     const { H } = editorSize(k);
-    return { z: zz, cx: img.width / 2, cy: Math.max(H / 2 / zz, img.height * 0.4), a: 0 };
+    return { z: zz, cx: img.width / 2, cy: Math.max(H / 2 / zz, img.height * 0.4), a: 0, flipH: false, flipV: false, brightness: 100, contrast: 100, saturation: 100 };
   }
   // editor-pixel offset (dx,dy) -> source-pixel offset, undoing rotation and zoom
   function toSrc(c, dx, dy) {
     const t = c.a * Math.PI / 180, cs = Math.cos(t), sn = Math.sin(t);
-    return [(dx * cs + dy * sn) / c.z, (-dx * sn + dy * cs) / c.z];
+    return [(dx * cs + dy * sn) / c.z * (c.flipH ? -1 : 1), (-dx * sn + dy * cs) / c.z * (c.flipV ? -1 : 1)];
   }
   function drawCrop(ctx, k, W, H) {
     const c = crops[k];
@@ -286,8 +300,11 @@ details ul { padding-left: 20px; margin: 6px 0; }
     const f = W / editorSize(k).W, t = c.a * Math.PI / 180;
     const cs = Math.cos(t) * c.z * f, sn = Math.sin(t) * c.z * f;
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
-    ctx.setTransform(cs, sn, -sn, cs, W / 2 - (cs * c.cx - sn * c.cy), H / 2 - (sn * c.cx + cs * c.cy));
+    const hx = c.flipH ? -1 : 1, vy = c.flipV ? -1 : 1;
+    ctx.setTransform(cs * hx, sn * hx, -sn * vy, cs * vy, W / 2 - (cs * hx * c.cx - sn * vy * c.cy), H / 2 - (sn * hx * c.cx + cs * vy * c.cy));
+    ctx.filter = `brightness(${c.brightness}%) contrast(${c.contrast}%) saturate(${c.saturation}%)`;
     ctx.drawImage(imgs[k], 0, 0);
+    ctx.filter = "none";
     ctx.setTransform(1, 0, 0, 1, 0, 0);
   }
 
@@ -302,6 +319,8 @@ details ul { padding-left: 20px; margin: 6px 0; }
     $("zoomVal").textContent = z.toFixed(2) + "×";
     $("rot").value = Math.round(crops[active].a);
     $("rotVal").textContent = Math.round(crops[active].a) + "°";
+    for (const id of ["flipH", "flipV"]) $(id).setAttribute("aria-pressed", crops[active][id]);
+    for (const id of ["brightness", "contrast", "saturation"]) { $(id).value = crops[active][id]; $(id + "Val").textContent = crops[active][id] + "%"; }
   }
 
   /* ---------- render to game size with stepwise downscale ---------- */
@@ -464,7 +483,7 @@ details ul { padding-left: 20px; margin: 6px 0; }
     end.setUint32(12, cdSize, true); end.setUint32(16, off, true);
     return new Blob([...parts, ...central, new Uint8Array(end.buffer)], { type: "application/zip" });
   }
-  function canvasToPng(c) { return new Promise(r => c.toBlob(b => b.arrayBuffer().then(a => r(new Uint8Array(a))), "image/png")); }
+  function canvasToPng(c) { return new Promise((resolve, reject) => c.toBlob(b => { if (!b) { reject(new Error("PNG encoding failed")); return; } b.arrayBuffer().then(a => resolve(new Uint8Array(a)), reject); }, "image/png")); }
 
   /* ---------- previews ---------- */
   function paintIndexed(cv, w, h, idx, pal) {
@@ -533,7 +552,7 @@ details ul { padding-left: 20px; margin: 6px 0; }
 
   /* ---------- generate + download ---------- */
   function setStatus(msg, kind) { const s = $("status"); s.textContent = msg; s.className = "status" + (kind ? " " + kind : ""); }
-  function invalidate() { if (generated) { generated = null; $("dl").disabled = true; $("files").hidden = true; setStatus("Framing changed. Generate again to update the files."); } }
+  function invalidate() { revision++; if (generated) { generated = null; $("dl").disabled = true; $("files").hidden = true; setStatus("Framing changed. Generate again to update the files."); } }
 
   async function buildFiles() {
     const n = names(), files = [];
@@ -555,7 +574,14 @@ details ul { padding-left: 20px; margin: 6px 0; }
     if (!n.L || !n.S) { setStatus("Enter both file names. For this hero they are not known yet, so take them from HotA.lod.", "err"); (n.L ? $("nameSmallIn") : $("nameLargeIn")).focus(); return; }
     if (n.L === n.S) { setStatus("Large and small files need different names.", "err"); return; }
     if (!$("fPcx8").checked && !$("fPcx24").checked && !$("fPng").checked) { setStatus("Pick at least one format.", "err"); return; }
-    generated = await buildFiles();
+    const started = revision;
+    $("gen").disabled = true;
+    let result;
+    try { result = await buildFiles(); }
+    catch (error) { setStatus("Could not generate files. Please try again.", "err"); return; }
+    finally { $("gen").disabled = false; }
+    if (started !== revision) { setStatus("Settings changed while generating. Generate again."); return; }
+    generated = result;
     const tb = $("files").querySelector("tbody"); tb.textContent = "";
     for (const f of generated) { const tr = document.createElement("tr"); const a = document.createElement("td"), b = document.createElement("td"); a.textContent = f.name; b.textContent = f.data.length.toLocaleString() + " B"; tr.append(a, b); tb.append(tr); }
     $("files").hidden = false; $("dl").disabled = false;
@@ -667,6 +693,9 @@ details ul { padding-left: 20px; margin: 6px 0; }
   $("rot").addEventListener("input", e => { const { W, H } = editorSize(active); rotateAt(+e.target.value, W / 2, H / 2); });
   $("rotCCW").onclick = () => quarterTurn(-1);
   $("rotCW").onclick = () => quarterTurn(1);
+  for (const id of ["flipH", "flipV"]) $(id).onclick = () => { crops[active][id] = !crops[active][id]; renderEditor(); schedulePreview(); };
+  for (const id of ["brightness", "contrast", "saturation"]) $(id).addEventListener("input", e => { crops[active][id] = +e.target.value; renderEditor(); schedulePreview(); });
+  $("resetAdjust").onclick = () => { for (const id of ["brightness", "contrast", "saturation"]) crops[active][id] = 100; renderEditor(); schedulePreview(); };
   $("rot0").onclick = () => { const { W, H } = editorSize(active); rotateAt(0, W / 2, H / 2); };
   $("zoom").addEventListener("input", e => {
     const c = crops[active], target = baseZoom(active) * Math.pow(8, e.target.value / 1000);
