@@ -26,16 +26,18 @@ Frame the image, check it at real game size, and download portrait files the gam
 ## Quick start
 
 1. Open the [app](https://espenmjos.github.io/h3forge/).
-2. Upload, drop or paste an image (or take a selfie on a phone).
+2. Open **Choose image, camera or paste** and upload, drop or paste an image (or take a selfie on a phone).
 3. Frame the **Large** and **Small** portraits.
 4. Pick the hero to replace and click **Generate files**, then **Download ZIP**.
 5. Copy the `.pcx` files into the game's `Data` folder (see [Installing](#installing-the-portraits)).
+
+On a phone, use the **Edit**, **Preview** and **Export** buttons to move between workspace sections. On desktop, the editor and the preview/export panel appear side by side.
 
 ## Step-by-step guide
 
 ### 1. Frame your hero
 
-Load an image in one of these ways:
+Open **Choose image, camera or paste**, then load an image in one of these ways:
 
 - click **Upload an image**,
 - drag and drop a file onto the box,
